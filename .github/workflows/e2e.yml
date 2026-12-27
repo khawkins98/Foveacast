@@ -28,6 +28,10 @@ on:
   pull_request:
   push:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   e2e:
     name: playwright (chromium)
@@ -36,40 +40,31 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       # Version intentionally omitted — package.json's packageManager
       # field is the source of truth. Passing `version:` here as well
       # fails with ERR_PNPM_BAD_PM_VERSION.
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Cache the Playwright browser binary between runs. Keyed on the
-      # `@playwright/test` version recorded in the lockfile so a
-      # package bump busts the cache and pulls a matching browser.
-      # Parsing package.json is simpler than `pnpm ls --json` and has
-      # no external tool dependency.
+      # Key the browser cache by the installed version, including lockfile-only updates.
       - name: Get Playwright version
         id: playwright-version
-        run: |
-          version=$(node -p "require('./package.json').devDependencies['@playwright/test']")
-          # Strip leading ^ / ~ if present; the installed version is
-          # what matters for the cache key.
-          clean=${version#[\^~]}
-          echo "version=${clean}" >> $GITHUB_OUTPUT
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
@@ -104,7 +99,7 @@ jobs:
       # artefact step from slowing down a green run.
       - name: Upload Playwright report on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: playwright-report
           path: |

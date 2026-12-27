@@ -13,7 +13,7 @@
     "smoke": "bash scripts/smoke-test.sh"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=26"
   },
   "devDependencies": {
     "@playwright/test": "^1.59.1",

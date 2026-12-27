@@ -16,6 +16,8 @@ If your change is larger than a bug fix or a documentation tweak, please open an
 
 ## Development setup
 
+Use Node.js 26 (`nvm use` reads `.nvmrc`) and the pnpm version pinned in `package.json`. Node runs the development and test tools only.
+
 ```sh
 pnpm install
 pnpm dev               # http://localhost:5173, serves docs/ directly

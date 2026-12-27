@@ -1,34 +1,23 @@
-# Continuous integration for Foveacast.
-#
-# Runs the Vitest suite on every pull request and every push so a broken
-# main branch never ships to GitHub Pages silently. The deploy workflow
-# (deploy.yml) has its own trigger on `push` to main and does not
-# re-run these tests — if you want the deploy gated on tests, either
-# add a needs: relationship or keep relying on branch-protection rules
-# that require this workflow to pass before merge.
-#
-# Node 22 is the current Active LTS. Node 20 reached end-of-life
-# 2026-04-30 and was dropped. For a buildless static site the test
-# suite is the only Node consumer, so a single LTS target is enough.
-
+# Deploy also runs Vitest before uploading the static site.
 name: CI
 
 on:
   pull_request:
   push:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
-    name: vitest (node ${{ matrix.node }})
+    # Keep the required status name until main branch protection changes.
+    name: vitest (node 22)
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node: [22]
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       # pnpm must be installed before setup-node, otherwise the
       # pnpm-cache option below has nothing to cache against.
@@ -39,12 +28,12 @@ jobs:
       # the packageManager field and fail with
       # `ERR_PNPM_BAD_PM_VERSION`.
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: ${{ matrix.node }}
+          node-version-file: .nvmrc
           cache: pnpm
 
       # --frozen-lockfile is the point of having a lockfile: reject

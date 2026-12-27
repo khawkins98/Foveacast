@@ -11,7 +11,7 @@ Rules were enabled 2026-04-20.
 | Setting | Value | Reason |
 |---|---|---|
 | Require status checks to pass | Yes | No broken code reaches main |
-| Required checks | `vitest (node 20)`, `vitest (node 22)`, `playwright (chromium)` | These are the CI job names in `.github/workflows/ci.yml` |
+| Required checks | `vitest (node 22)`, `playwright (chromium)` | The Vitest name is a legacy required check. Both workflows select Node via `.nvmrc`. |
 | Require branches to be up to date | No | Squash merging makes this redundant |
 | Require linear history | Yes | Squash-only merges; keeps `git log --oneline` readable |
 | Allow force pushes | No | Prevents rewriting published history |
@@ -26,7 +26,6 @@ Rules were enabled 2026-04-20.
 ```sh
 gh api --method PUT /repos/khawkins98/Foveacast/branches/main/protection \
   -f 'required_status_checks[strict]=false' \
-  -f 'required_status_checks[contexts][]=vitest (node 20)' \
   -f 'required_status_checks[contexts][]=vitest (node 22)' \
   -f 'required_status_checks[contexts][]=playwright (chromium)' \
   -F 'enforce_admins=false' \
