@@ -16,7 +16,7 @@
     "node": ">=26"
   },
   "devDependencies": {
-    "@playwright/test": "^1.59.1",
+    "@playwright/test": "^1.66.1",
     "jsdom": "^29",
     "vite": "^8",
     "vitest": "^4"

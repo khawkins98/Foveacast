@@ -35,8 +35,7 @@ concurrency:
 jobs:
   e2e:
     name: playwright (chromium)
-    # Playwright 1.59.1 cannot install Chromium dependencies on Ubuntu 26.04.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
@@ -75,7 +74,7 @@ jobs:
       # those is the single most common cause of a red Playwright CI.
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install chromium --with-deps
+        run: pnpm exec playwright install chromium --only-shell --with-deps
 
       # Even on a cache hit we still need the system deps to be
       # resolved; this is a no-op if they are already present.
