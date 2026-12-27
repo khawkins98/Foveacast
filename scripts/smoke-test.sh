@@ -108,7 +108,7 @@ required_markers=(
   'id="fc-app"'
   'id="fc-status-mount"'
   'id="fc-dropzone-mount"'
-  'id="fc-controls-mount"'
+  'id="fc-canvas-controls-mount"'
   'id="fc-output"'
   'src="./src/main.js"'
   'ort.wasm.min.js'

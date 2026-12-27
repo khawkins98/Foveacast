@@ -1,6 +1,6 @@
 # GitHub Pages deploy for Foveacast.
 #
-# Follows the canonical Pages v4 deploy pattern from GitHub's own docs:
+# Follows the canonical Pages deploy pattern from GitHub's own docs:
 # upload-pages-artifact + deploy-pages, the explicit pages/id-token
 # permissions required for OIDC-backed deployment, and a single-slot
 # concurrency group so queued deploys coalesce instead of racing.
@@ -60,24 +60,19 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      # Test toolchain setup. We only run a single Node version here
-      # (the floor the project supports) because ci.yml already covers
-      # the matrix across Node LTS lines on every push and PR. The
-      # goal of this step in the deploy workflow is to gate the
-      # artifact upload on a clean run, not to re-prove compatibility.
       # Version is intentionally omitted: package.json's
       # packageManager field is the source of truth. Passing
       # `version:` as well conflicts with it and fails with
       # ERR_PNPM_BAD_PM_VERSION.
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: pnpm
 
       # --frozen-lockfile so the deploy-time test run exercises the
@@ -107,10 +102,10 @@ jobs:
       # folder verbatim — no build invocation, no transformation.
       # The V3 models were fetched above into docs/models/v3/{1s,3s,7s}/.
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./docs
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
